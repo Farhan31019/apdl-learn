@@ -193,7 +193,7 @@ body.teacher label.teacher-only{display:inline-flex!important}
 </div>
 </section>
 <div class="wrap layout" id="course">
-<aside class="side"><h3>Course map</h3><p style="color:var(--muted);font-size:14px">SQL for Analysts · MVP · v11</p><div id="map"></div></aside>
+<aside class="side"><h3>Course map</h3><p style="color:var(--muted);font-size:14px">SQL for Analysts · MVP · v12</p><div id="map"></div></aside>
 <main class="main">
 <div class="lesson"><div class="tag" id="ltag"></div><h2 id="ltitle"></h2><div id="lbody"></div>
 <div class="schema">customers(id, name, city)<br>products(id, name, category, price)<br>orders(id, customer_id, product_id, channel, amount, status)</div>
@@ -254,6 +254,31 @@ body.teacher label.teacher-only{display:inline-flex!important}
 </section>
 <footer><div class="wrap"><b>APDL Learn</b><br>Data skills for careers and research — Applied Politics &amp; Data Lab.</div></footer>
 
+<script>
+/* Full screen — standalone so other code errors can never block it */
+(function(){var fsHome=null;
+function restore(el){el.classList.remove('fs-on');document.body.classList.remove('fs-lock');
+var b=document.getElementById('fsBtn');if(b)b.textContent='⛶ Full screen';
+if(fsHome&&fsHome.parent)fsHome.parent.insertBefore(el,fsHome.next);fsHome=null;}
+window.toggleFS=function(){var el=document.getElementById('practiceFull');if(!el)return;
+if(!el.classList.contains('fs-on')){
+fsHome={parent:el.parentNode,next:el.nextSibling};
+document.body.appendChild(el);el.classList.add('fs-on');document.body.classList.add('fs-lock');
+var b=document.getElementById('fsBtn');if(b)b.textContent='✕ Exit full screen';
+try{var p=el.requestFullscreen&&el.requestFullscreen();if(p&&p.catch)p.catch(function(){});}catch(e){}
+}else{
+restore(el);
+try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
+}};
+document.addEventListener('fullscreenchange',function(){
+var el=document.getElementById('practiceFull');
+if(el&&!document.fullscreenElement&&el.classList.contains('fs-on')&&fsHome&&el.parentNode===document.body&&window.__fsNative){restore(el);}
+window.__fsNative=!!document.fullscreenElement;});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){
+var el=document.getElementById('practiceFull');
+if(el&&el.classList.contains('fs-on')&&!document.fullscreenElement)restore(el);}});
+})();
+</script>
 <script>
 /* VIDEO LECTURES: paste each lesson's YouTube link or MP4 URL into its video:"" field.
    Example: video:"https://www.youtube.com/watch?v=XXXXXXXXXXX"  or  video:"https://.../lesson1.mp4" */
@@ -321,7 +346,7 @@ if(new URLSearchParams(location.search).get('teacher')==='1')document.body.class
 openLesson(0);
 
 /* ===== Slides in recording ===== */
-rec.slides=[];
+let rec={on:false,events:[],start:0,audioChunks:[],mr:null,audioURL:null,dur:0,playing:false,playTimer:null,playStart:0,pausedAt:0,slides:[]};
 $('slideBtn').addEventListener('click',()=>{
 const title=prompt('Slide title:');if(!title)return;
 const bullets=prompt('Bullet points — | দিয়ে আলাদা করে লেখো, যেমন: SELECT মানে দেখা | FROM মানে table','');
@@ -402,7 +427,7 @@ return db;};
 
 
 /* ===== Code Recorder: keystrokes + voice, Scrimba-style ===== */
-let rec={on:false,events:[],start:0,audioChunks:[],mr:null,audioURL:null,dur:0,playing:false,playTimer:null,playStart:0,pausedAt:0};
+rec=Object.assign(rec,{on:false,events:[],start:0,audioChunks:[],mr:null,audioURL:null,dur:0,playing:false,playTimer:null,playStart:0,pausedAt:0});
 const recAudio=new Audio();
 function recStatus(t){$('recstatus').textContent=t;}
 $('sql').addEventListener('input',()=>{if(rec.on){
@@ -466,23 +491,6 @@ gut.innerHTML=Array.from({length:Math.max(n,12)},(_,i)=>i+1).join('<br>');gut.sc
 ta.addEventListener('input',upd);ta.addEventListener('scroll',()=>gut.scrollTop=ta.scrollTop);upd();
 const obs=new MutationObserver(upd);obs.observe(ta,{attributes:true});setInterval(upd,1200);}
 lineNumbers($('sql'),$('gutter'));lineNumbers($('psql'),$('pgutter'));
-let fsHome=null;
-window.toggleFS=async()=>{const el=$('practiceFull');
-if(!el.classList.contains('fs-on')){
-fsHome={parent:el.parentNode,next:el.nextSibling};
-document.body.appendChild(el);el.classList.add('fs-on');
-document.body.classList.add('fs-lock');
-$('fsBtn').textContent='✕ Exit full screen';
-try{await el.requestFullscreen();}catch(e){}
-}else{
-el.classList.remove('fs-on');document.body.classList.remove('fs-lock');
-$('fsBtn').textContent='⛶ Full screen';
-if(fsHome)fsHome.parent.insertBefore(el,fsHome.next);
-if(document.fullscreenElement)document.exitFullscreen();
-}};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){
-$('practiceFull').classList.remove('fs-on');document.body.classList.remove('fs-lock');
-$('fsBtn').textContent='⛶ Full screen';}});
 /* Tab key inserts spaces in editors */
 document.querySelectorAll('textarea').forEach(ta=>ta.addEventListener('keydown',e=>{
 if(e.key==='Tab'){e.preventDefault();const a=ta.selectionStart;
